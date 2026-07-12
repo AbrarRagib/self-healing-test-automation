@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self-Healing Demo — Login</title>
+  <style>
+    :root { --brand: #4f46e5; --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font-family: system-ui, sans-serif; background: var(--bg); color: var(--text);
+    }
+    .card {
+      background: var(--card); padding: 2rem; border-radius: 16px; width: 320px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 1.25rem; }
+    label { display: block; font-size: .8rem; margin: .75rem 0 .25rem; opacity: .8; }
+    input {
+      width: 100%; padding: .6rem .75rem; border-radius: 8px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); font-size: 1rem;
+    }
+    button {
+      margin-top: 1.25rem; width: 100%; padding: .7rem; border: 0; border-radius: 8px;
+      background: var(--brand); color: white; font-size: 1rem; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    .msg { margin-top: 1rem; font-size: .9rem; min-height: 1.2rem; }
+    .ok { color: #4ade80; }
+    .err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Sign in</h1>
+    <!--
+      NOTE: The submit button's id was renamed from "login-btn" to
+      "submit-login-v2" during a redesign. A brittle test pinned to #login-btn
+      would break here. The self-healing locator falls back to the stable
+      data-testid and keeps passing — while logging the drift.
+    -->
+    <label for="username">Username</label>
+    <input id="username" data-testid="username-input" placeholder="you@example.com" />
+
+    <label for="password">Password</label>
+    <input id="password" type="password" data-testid="password-input" placeholder="••••••••" />
+
+    <button id="submit-login-v2" data-testid="login-submit">Log in</button>
+
+    <div class="msg" data-testid="result" id="result"></div>
+  </main>
+
+  <script>
+    const btn = document.querySelector('[data-testid="login-submit"]');
+    btn.addEventListener('click', () => {
+      const user = document.querySelector('[data-testid="username-input"]').value.trim();
+      const pass = document.querySelector('[data-testid="password-input"]').value.trim();
+      const out = document.querySelector('[data-testid="result"]');
+      if (user && pass) {
+        out.textContent = 'Welcome back, ' + user + '!';
+        out.className = 'msg ok';
+      } else {
+        out.textContent = 'Please enter both username and password.';
+        out.className = 'msg err';
+      }
+    });
+  </script>
+</body>
+</html>
